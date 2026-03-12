@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleDemo — All 12 Presets</title>
+
+    <!-- All Google Fonts needed across presets -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;800&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&family=Cormorant:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@300;400&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Outfit:wght@400;500;700;800&family=Fraunces:wght@700;900&family=Work+Sans:wght@400;500&family=Archivo:wght@400;700;800;900&family=Nunito:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Fontshare fonts for Neon Cyber -->
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           BASE / VIEWPORT STYLES
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { height: 100%; overflow-x: hidden; }
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: clamp(2rem, 5vw, 5rem);
+        }
+
+        /* === ANIMATIONS === */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+        .reveal:nth-child(1) { transition-delay: 0.1s; }
+        .reveal:nth-child(2) { transition-delay: 0.2s; }
+        .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4) { transition-delay: 0.4s; }
+        .reveal:nth-child(5) { transition-delay: 0.5s; }
+
+        .reveal-scale {
+            opacity: 0; transform: scale(0.92);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .slide.visible .reveal-scale { opacity: 1; transform: scale(1); }
+
+        /* === PROGRESS BAR === */
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 3px;
+            background: #ff3300; z-index: 1000;
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* === NAV DOTS === */
+        .nav-dots {
+            position: fixed; right: clamp(1rem, 2vw, 2rem); top: 50%;
+            transform: translateY(-50%); display: flex; flex-direction: column;
+            gap: clamp(4px, 0.6vh, 8px); z-index: 1000;
+        }
+        .nav-dot {
+            width: clamp(7px, 0.5vw, 9px); height: clamp(7px, 0.5vw, 9px);
+            border-radius: 50%; border: 2px solid rgba(255,255,255,0.5);
+            background: transparent; cursor: pointer; transition: all 0.3s ease; padding: 0;
+        }
+        .nav-dot.active { background: #ff3300; border-color: #ff3300; transform: scale(1.3); }
+
+        /* Shared label style */
+        .style-label {
+            position: absolute;
+            top: clamp(1.5rem, 3vw, 3rem);
+            right: clamp(1.5rem, 3vw, 3rem);
+            font-size: clamp(0.6rem, 0.9vw, 0.8rem);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+
+        .style-number {
+            position: absolute;
+            top: clamp(1.5rem, 3vw, 3rem);
+            left: clamp(1.5rem, 3vw, 3rem);
+            font-size: clamp(0.6rem, 0.9vw, 0.8rem);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+
+        .sample-bullets {
+            list-style: none;
+            display: flex; flex-direction: column;
+            gap: clamp(0.4rem, 0.8vh, 0.8rem);
+            margin-top: clamp(0.8rem, 1.5vw, 1.5rem);
+        }
+
+        .sample-bullets li {
+            font-size: clamp(0.75rem, 1.3vw, 1rem);
+            line-height: 1.5;
+            padding-left: clamp(1rem, 2vw, 1.8rem);
+            position: relative;
+        }
+
+        @media (max-height: 600px) {
+            .nav-dots, .decorative { display: none; }
+        }
+
+        @media (max-width: 600px) {
+            .nav-dots { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html { scroll-behavior: auto; }
+        }
+
+        /* ===========================================
+           1. BOLD SIGNAL
+           =========================================== */
+        .bold-signal {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            color: #ffffff;
+        }
+        .bold-signal .style-label, .bold-signal .style-number { color: rgba(255,255,255,0.4); font-family: 'Space Grotesk', sans-serif; }
+        .bold-signal h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2.5rem, 7vw, 6rem);
+            line-height: 0.95;
+            margin-bottom: clamp(0.8rem, 1.5vw, 1.5rem);
+        }
+        .bold-signal .accent-card {
+            display: inline-block;
+            background: #FF5722;
+            color: #1a1a1a;
+            padding: clamp(0.3rem, 0.6vw, 0.6rem) clamp(0.8rem, 1.5vw, 1.5rem);
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 3.5rem);
+        }
+        .bold-signal p { font-family: 'Space Grotesk', sans-serif; font-size: clamp(0.8rem, 1.3vw, 1.1rem); color: rgba(255,255,255,0.7); max-width: 45ch; line-height: 1.6; }
+        .bold-signal .bg-num {
+            position: absolute; right: 5%; bottom: -5%;
+            font-family: 'Archivo Black', sans-serif; font-size: clamp(12rem, 35vw, 40rem);
+            color: rgba(255, 87, 34, 0.08); line-height: 0.8; user-select: none;
+        }
+
+        /* ===========================================
+           2. ELECTRIC STUDIO
+           =========================================== */
+        .electric-studio {
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+        .electric-studio .style-label, .electric-studio .style-number { color: rgba(255,255,255,0.4); font-family: 'Manrope', sans-serif; }
+        .electric-studio .slide-content { padding: 0; }
+        .electric-studio .split-panel {
+            display: grid; grid-template-rows: 1fr 1fr; height: 100%;
+        }
+        .electric-studio .panel-top {
+            background: #ffffff; color: #0a0a0a;
+            display: flex; align-items: flex-end;
+            padding: clamp(2rem, 5vw, 5rem);
+            padding-top: clamp(3rem, 6vw, 6rem);
+        }
+        .electric-studio .panel-bottom {
+            background: #4361ee;
+            display: flex; align-items: flex-start;
+            padding: clamp(2rem, 5vw, 5rem);
+        }
+        .electric-studio h1 {
+            font-family: 'Manrope', sans-serif; font-weight: 800;
+            font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.05;
+        }
+        .electric-studio p {
+            font-family: 'Manrope', sans-serif; font-weight: 400;
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem); line-height: 1.6; max-width: 50ch;
+        }
+        .electric-studio .accent-bar {
+            position: absolute; left: 0; top: 50%;
+            width: clamp(4px, 0.4vw, 6px); height: clamp(40px, 6vh, 80px);
+            background: #4361ee; transform: translateY(-50%);
+        }
+
+        /* ===========================================
+           3. CREATIVE VOLTAGE
+           =========================================== */
+        .creative-voltage {
+            background: #1a1a2e; color: #ffffff;
+        }
+        .creative-voltage .style-label, .creative-voltage .style-number { color: rgba(255,255,255,0.4); font-family: 'Space Mono', monospace; }
+        .creative-voltage .slide-content { padding: 0; }
+        .creative-voltage .split-creative {
+            display: grid; grid-template-columns: 1fr 1fr; height: 100%;
+        }
+        .creative-voltage .left-blue {
+            background: #0066ff; display: flex; flex-direction: column;
+            justify-content: center; padding: clamp(2rem, 4vw, 4rem);
+        }
+        .creative-voltage .right-dark {
+            background: #1a1a2e; display: flex; flex-direction: column;
+            justify-content: center; padding: clamp(2rem, 4vw, 4rem);
+            position: relative;
+        }
+        .creative-voltage h1 {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1;
+        }
+        .creative-voltage .neon-badge {
+            display: inline-block; background: #d4ff00; color: #1a1a2e;
+            padding: clamp(0.2rem, 0.4vw, 0.4rem) clamp(0.6rem, 1vw, 1rem);
+            font-family: 'Space Mono', monospace; font-weight: 700;
+            font-size: clamp(0.65rem, 1vw, 0.85rem); text-transform: uppercase;
+            margin-bottom: clamp(0.5rem, 1vw, 1rem);
+        }
+        .creative-voltage p {
+            font-family: 'Space Mono', monospace; font-size: clamp(0.7rem, 1.1vw, 0.95rem);
+            line-height: 1.6; color: rgba(255,255,255,0.8);
+        }
+        .creative-voltage .halftone {
+            position: absolute; bottom: 0; right: 0; width: 40%; height: 40%;
+            background: radial-gradient(circle, rgba(212,255,0,0.15) 1px, transparent 1px);
+            background-size: clamp(6px, 0.8vw, 10px) clamp(6px, 0.8vw, 10px);
+        }
+        @media (max-width: 600px) {
+            .creative-voltage .split-creative { grid-template-columns: 1fr; }
+        }
+
+        /* ===========================================
+           4. DARK BOTANICAL
+           =========================================== */
+        .dark-botanical {
+            background: #0f0f0f; color: #e8e4df;
+        }
+        .dark-botanical .style-label, .dark-botanical .style-number { color: rgba(232,228,223,0.3); font-family: 'IBM Plex Sans', sans-serif; }
+        .dark-botanical h1 {
+            font-family: 'Cormorant', serif; font-weight: 400;
+            font-size: clamp(2.5rem, 7vw, 6rem); line-height: 1.1;
+            font-style: italic;
+        }
+        .dark-botanical p {
+            font-family: 'IBM Plex Sans', sans-serif; font-weight: 300;
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem); color: #9a9590; line-height: 1.7; max-width: 45ch;
+        }
+        .dark-botanical .accent-line {
+            width: 1px; height: clamp(40px, 6vh, 80px);
+            background: #d4a574; margin: clamp(1rem, 2vw, 2rem) 0;
+        }
+        .dark-botanical .soft-circle {
+            position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.25;
+        }
+        .dark-botanical .circle-1 {
+            width: clamp(150px, 25vw, 350px); height: clamp(150px, 25vw, 350px);
+            background: #e8b4b8; top: 10%; right: 10%;
+        }
+        .dark-botanical .circle-2 {
+            width: clamp(100px, 18vw, 250px); height: clamp(100px, 18vw, 250px);
+            background: #c9b896; bottom: 15%; right: 20%;
+        }
+
+        /* ===========================================
+           5. NOTEBOOK TABS
+           =========================================== */
+        .notebook-tabs {
+            background: #2d2d2d; color: #1a1a1a;
+        }
+        .notebook-tabs .style-label { color: rgba(26,26,26,0.4); font-family: 'DM Sans', sans-serif; }
+        .notebook-tabs .style-number { color: rgba(255,255,255,0.4); font-family: 'DM Sans', sans-serif; }
+        .notebook-tabs .slide-content { padding: clamp(2rem, 4vw, 4rem); align-items: center; }
+        .notebook-tabs .page {
+            background: #f8f6f1;
+            padding: clamp(2rem, 4vw, 4rem);
+            max-width: min(85vw, 800px); width: 100%;
+            max-height: min(75vh, 600px);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+            position: relative;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .notebook-tabs h1 {
+            font-family: 'Bodoni Moda', serif; font-weight: 700;
+            font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1;
+            margin-bottom: clamp(0.5rem, 1vw, 1rem);
+        }
+        .notebook-tabs p {
+            font-family: 'DM Sans', sans-serif; font-size: clamp(0.8rem, 1.3vw, 1.05rem);
+            color: #555; line-height: 1.6;
+        }
+        .notebook-tabs .tabs {
+            position: absolute; right: calc(-1 * clamp(20px, 3vw, 35px)); top: 10%;
+            display: flex; flex-direction: column; gap: clamp(4px, 0.5vh, 8px);
+        }
+        .notebook-tabs .tab {
+            width: clamp(20px, 3vw, 35px);
+            border-radius: 0 6px 6px 0;
+            writing-mode: vertical-rl;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Sans', sans-serif;
+            font-size: clamp(0.45rem, 0.7vw, 0.6rem);
+            font-weight: 500; color: rgba(0,0,0,0.6);
+            letter-spacing: 0.05em;
+        }
+        .notebook-tabs .tab-1 { background: #98d4bb; height: clamp(50px, 7vh, 80px); }
+        .notebook-tabs .tab-2 { background: #c7b8ea; height: clamp(40px, 5.5vh, 65px); }
+        .notebook-tabs .tab-3 { background: #f4b8c5; height: clamp(60px, 8vh, 95px); }
+        .notebook-tabs .tab-4 { background: #a8d8ea; height: clamp(40px, 5.5vh, 65px); }
+        .notebook-tabs .tab-5 { background: #ffe6a7; height: clamp(50px, 7vh, 80px); }
+        .notebook-tabs .binder-holes {
+            position: absolute; left: clamp(12px, 2vw, 25px); top: 10%;
+            display: flex; flex-direction: column; gap: clamp(15px, 2.5vh, 30px);
+        }
+        .notebook-tabs .binder-hole {
+            width: clamp(10px, 1.2vw, 16px); height: clamp(10px, 1.2vw, 16px);
+            border-radius: 50%; border: 2px solid #ccc;
+        }
+
+        /* ===========================================
+           6. PASTEL GEOMETRY
+           =========================================== */
+        .pastel-geometry {
+            background: #c8d9e6; color: #1a1a1a;
+        }
+        .pastel-geometry .style-label, .pastel-geometry .style-number { color: rgba(26,26,26,0.4); font-family: 'Plus Jakarta Sans', sans-serif; }
+        .pastel-geometry .slide-content { align-items: center; }
+        .pastel-geometry .geo-card {
+            background: #faf9f7;
+            padding: clamp(2.5rem, 5vw, 5rem);
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            max-width: min(80vw, 750px); width: 100%;
+            position: relative;
+        }
+        .pastel-geometry h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
+            font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1;
+            margin-bottom: clamp(0.5rem, 1vw, 1rem);
+        }
+        .pastel-geometry p {
+            font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400;
+            font-size: clamp(0.8rem, 1.2vw, 1rem); color: #555; line-height: 1.6;
+        }
+        .pastel-geometry .pills {
+            position: absolute; right: calc(-1 * clamp(14px, 2vw, 24px)); top: 15%;
+            display: flex; flex-direction: column; gap: clamp(6px, 0.8vh, 12px);
+        }
+        .pastel-geometry .pill {
+            width: clamp(14px, 2vw, 24px);
+            border-radius: 999px;
+        }
+        .pastel-geometry .pill-1 { background: #f0b4d4; height: clamp(30px, 4vh, 50px); }
+        .pastel-geometry .pill-2 { background: #a8d4c4; height: clamp(45px, 6vh, 70px); }
+        .pastel-geometry .pill-3 { background: #5a7c6a; height: clamp(60px, 8vh, 90px); }
+        .pastel-geometry .pill-4 { background: #9b8dc4; height: clamp(45px, 6vh, 70px); }
+        .pastel-geometry .pill-5 { background: #7c6aad; height: clamp(30px, 4vh, 50px); }
+
+        /* ===========================================
+           7. SPLIT PASTEL
+           =========================================== */
+        .split-pastel { background: #f5e6dc; color: #1a1a1a; }
+        .split-pastel .style-label, .split-pastel .style-number { color: rgba(26,26,26,0.4); font-family: 'Outfit', sans-serif; }
+        .split-pastel .slide-content { padding: 0; }
+        .split-pastel .pastel-split {
+            display: grid; grid-template-columns: 1fr 1fr; height: 100%;
+        }
+        .split-pastel .peach-side {
+            background: #f5e6dc; display: flex; flex-direction: column;
+            justify-content: center; padding: clamp(2rem, 4vw, 4rem);
+        }
+        .split-pastel .lavender-side {
+            background: #e4dff0; display: flex; flex-direction: column;
+            justify-content: center; padding: clamp(2rem, 4vw, 4rem);
+            position: relative;
+        }
+        .split-pastel h1 {
+            font-family: 'Outfit', sans-serif; font-weight: 800;
+            font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.05;
+        }
+        .split-pastel p {
+            font-family: 'Outfit', sans-serif; font-weight: 400;
+            font-size: clamp(0.8rem, 1.2vw, 1rem); color: #555; line-height: 1.6;
+        }
+        .split-pastel .badge {
+            display: inline-block;
+            padding: clamp(0.2rem, 0.4vw, 0.4rem) clamp(0.6rem, 1vw, 1rem);
+            border-radius: 999px; font-family: 'Outfit', sans-serif;
+            font-size: clamp(0.6rem, 0.9vw, 0.8rem); font-weight: 500;
+            margin-right: clamp(0.3rem, 0.5vw, 0.5rem);
+            margin-bottom: clamp(0.3rem, 0.5vw, 0.5rem);
+        }
+        .split-pastel .badge-mint { background: #c8f0d8; }
+        .split-pastel .badge-yellow { background: #f0f0c8; }
+        .split-pastel .badge-pink { background: #f0d4e0; }
+        .split-pastel .grid-overlay {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        @media (max-width: 600px) {
+            .split-pastel .pastel-split { grid-template-columns: 1fr; }
+        }
+
+        /* ===========================================
+           8. VINTAGE EDITORIAL
+           =========================================== */
+        .vintage-editorial { background: #f5f3ee; color: #1a1a1a; }
+        .vintage-editorial .style-label, .vintage-editorial .style-number { color: rgba(26,26,26,0.4); font-family: 'Work Sans', sans-serif; }
+        .vintage-editorial h1 {
+            font-family: 'Fraunces', serif; font-weight: 900;
+            font-size: clamp(2.5rem, 7vw, 6rem); line-height: 1;
+            margin-bottom: clamp(0.8rem, 1.5vw, 1.5rem);
+        }
+        .vintage-editorial p {
+            font-family: 'Work Sans', sans-serif; font-weight: 400;
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem); color: #555; line-height: 1.7; max-width: 45ch;
+        }
+        .vintage-editorial .geo-accent {
+            position: absolute; right: 12%; top: 50%; transform: translateY(-50%);
+        }
+        .vintage-editorial .geo-accent .circle-outline {
+            width: clamp(80px, 12vw, 180px); height: clamp(80px, 12vw, 180px);
+            border-radius: 50%; border: 3px solid #e8d4c0;
+        }
+        .vintage-editorial .geo-accent .v-line {
+            width: 3px; height: clamp(30px, 4vh, 60px);
+            background: #1a1a1a; margin: clamp(8px, 1vh, 15px) auto;
+        }
+        .vintage-editorial .geo-accent .dot {
+            width: clamp(8px, 1vw, 14px); height: clamp(8px, 1vw, 14px);
+            border-radius: 50%; background: #1a1a1a; margin: 0 auto;
+        }
+
+        /* ===========================================
+           9. NEON CYBER
+           =========================================== */
+        .neon-cyber { background: #0a0f1c; color: #ffffff; }
+        .neon-cyber .style-label, .neon-cyber .style-number { color: rgba(255,255,255,0.3); font-family: 'Satoshi', sans-serif; }
+        .neon-cyber h1 {
+            font-family: 'Clash Display', sans-serif; font-weight: 700;
+            font-size: clamp(2.5rem, 7vw, 6rem); line-height: 1;
+        }
+        .neon-cyber .glow-text {
+            color: #00ffcc;
+            text-shadow: 0 0 20px rgba(0, 255, 204, 0.5), 0 0 40px rgba(0, 255, 204, 0.2);
+        }
+        .neon-cyber p {
+            font-family: 'Satoshi', sans-serif; font-size: clamp(0.8rem, 1.3vw, 1.1rem);
+            color: rgba(255,255,255,0.6); line-height: 1.6; max-width: 45ch;
+        }
+        .neon-cyber .grid-floor {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 40%;
+            background-image:
+                linear-gradient(rgba(0,255,204,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,204,0.06) 1px, transparent 1px);
+            background-size: clamp(30px, 4vw, 60px) clamp(30px, 4vw, 60px);
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+        }
+        .neon-cyber .magenta-glow {
+            position: absolute; width: clamp(100px, 20vw, 300px); height: clamp(100px, 20vw, 300px);
+            border-radius: 50%; background: #ff00aa; filter: blur(80px); opacity: 0.15;
+            top: 10%; right: 15%;
+        }
+
+        /* ===========================================
+           10. TERMINAL GREEN
+           =========================================== */
+        .terminal-green { background: #0d1117; color: #e6edf3; }
+        .terminal-green .style-label, .terminal-green .style-number { color: rgba(57, 211, 83, 0.4); font-family: 'JetBrains Mono', monospace; }
+        .terminal-green h1 {
+            font-family: 'JetBrains Mono', monospace; font-weight: 700;
+            font-size: clamp(1.8rem, 5vw, 4rem); line-height: 1.1;
+        }
+        .terminal-green .green { color: #39d353; }
+        .terminal-green .prompt {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.7rem, 1.1vw, 0.95rem);
+            color: rgba(230,237,243,0.5);
+            margin-bottom: clamp(0.3rem, 0.5vw, 0.5rem);
+        }
+        .terminal-green p {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.7rem, 1.1vw, 0.95rem);
+            color: rgba(230,237,243,0.6); line-height: 1.7;
+        }
+        .terminal-green .cursor {
+            display: inline-block; width: clamp(8px, 0.8vw, 12px); height: clamp(16px, 1.5vw, 22px);
+            background: #39d353; margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        .terminal-green .scanlines {
+            position: absolute; inset: 0; pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px
+            );
+        }
+
+        /* ===========================================
+           11. SWISS MODERN
+           =========================================== */
+        .swiss-modern { background: #ffffff; color: #0a0a0a; }
+        .swiss-modern .style-label, .swiss-modern .style-number { color: rgba(10,10,10,0.3); font-family: 'Nunito', sans-serif; }
+        .swiss-modern h1 {
+            font-family: 'Archivo', sans-serif; font-weight: 900;
+            font-size: clamp(2.5rem, 7vw, 6rem); line-height: 0.95;
+            text-transform: uppercase;
+        }
+        .swiss-modern .red { color: #ff3300; }
+        .swiss-modern p {
+            font-family: 'Nunito', sans-serif; font-weight: 400;
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem); color: #555; line-height: 1.7; max-width: 45ch;
+        }
+        .swiss-modern .swiss-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+            background-size: clamp(30px, 4vw, 60px) clamp(30px, 4vw, 60px);
+        }
+        .swiss-modern .geo-block {
+            position: absolute; border: 3px solid #0a0a0a;
+        }
+        .swiss-modern .block-1 {
+            width: clamp(60px, 8vw, 120px); height: clamp(60px, 8vw, 120px);
+            bottom: 12%; right: 8%;
+        }
+        .swiss-modern .red-circle {
+            position: absolute; width: clamp(40px, 6vw, 90px); height: clamp(40px, 6vw, 90px);
+            border-radius: 50%; background: #ff3300; top: 15%; right: 15%;
+        }
+
+        /* ===========================================
+           12. PAPER & INK
+           =========================================== */
+        .paper-ink { background: #faf9f7; color: #1a1a1a; }
+        .paper-ink .style-label, .paper-ink .style-number { color: rgba(26,26,26,0.3); font-family: 'Source Serif 4', serif; }
+        .paper-ink h1 {
+            font-family: 'Cormorant Garamond', serif; font-weight: 600;
+            font-size: clamp(2.5rem, 7vw, 6rem); line-height: 1.1;
+        }
+        .paper-ink .dropcap {
+            font-family: 'Cormorant Garamond', serif; font-weight: 600;
+            font-size: clamp(3rem, 6vw, 5rem); float: left; line-height: 0.8;
+            margin-right: clamp(0.3rem, 0.6vw, 0.6rem); color: #c41e3a;
+        }
+        .paper-ink p {
+            font-family: 'Source Serif 4', serif; font-weight: 400;
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem); color: #333; line-height: 1.8; max-width: 50ch;
+        }
+        .paper-ink hr {
+            border: none; height: 1px; background: #1a1a1a;
+            width: clamp(60px, 8vw, 120px); margin: clamp(1rem, 2vw, 2rem) 0;
+        }
+        .paper-ink .crimson { color: #c41e3a; }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar"></div>
+    <nav class="nav-dots"></nav>
+
+    <!-- === 1. BOLD SIGNAL === -->
+    <section class="slide bold-signal">
+        <div class="slide-content">
+            <h1 class="reveal">Bold<br>Signal</h1>
+            <div class="accent-card reveal">HIGH IMPACT</div>
+            <p class="reveal" style="margin-top: clamp(1rem, 2vw, 2rem);">Confident, bold, modern. Colored cards on dark gradients with large section numbers and sharp typography.</p>
+        </div>
+        <div class="bg-num decorative">01</div>
+        <span class="style-number">01 / 12</span>
+        <span class="style-label">Bold Signal</span>
+    </section>
+
+    <!-- === 2. ELECTRIC STUDIO === -->
+    <section class="slide electric-studio">
+        <div class="slide-content">
+            <div class="split-panel">
+                <div class="panel-top">
+                    <h1 class="reveal">Electric<br>Studio</h1>
+                </div>
+                <div class="panel-bottom">
+                    <p class="reveal">Bold, clean, professional. Split panels with high contrast and confident spacing. Quote typography as hero element.</p>
+                </div>
+            </div>
+        </div>
+        <div class="accent-bar decorative"></div>
+        <span class="style-number" style="color: rgba(0,0,0,0.3);">02 / 12</span>
+        <span class="style-label">Electric Studio</span>
+    </section>
+
+    <!-- === 3. CREATIVE VOLTAGE === -->
+    <section class="slide creative-voltage">
+        <div class="slide-content">
+            <div class="split-creative">
+                <div class="left-blue">
+                    <span class="neon-badge reveal">Retro-Modern</span>
+                    <h1 class="reveal">Creative<br>Voltage</h1>
+                </div>
+                <div class="right-dark">
+                    <p class="reveal">Bold, creative, energetic. Electric blue meets neon yellow with halftone textures and script accents.</p>
+                    <div class="halftone decorative"></div>
+                </div>
+            </div>
+        </div>
+        <span class="style-number">03 / 12</span>
+        <span class="style-label">Creative Voltage</span>
+    </section>
+
+    <!-- === 4. DARK BOTANICAL === -->
+    <section class="slide dark-botanical">
+        <div class="slide-content">
+            <h1 class="reveal">Dark<br>Botanical</h1>
+            <div class="accent-line reveal"></div>
+            <p class="reveal">Elegant, sophisticated, artistic. Warm accents on deep dark with soft gradient circles and italic serif typography.</p>
+        </div>
+        <div class="soft-circle circle-1 decorative"></div>
+        <div class="soft-circle circle-2 decorative"></div>
+        <span class="style-number">04 / 12</span>
+        <span class="style-label" style="color: rgba(232,228,223,0.3);">Dark Botanical</span>
+    </section>
+
+    <!-- === 5. NOTEBOOK TABS === -->
+    <section class="slide notebook-tabs">
+        <div class="slide-content">
+            <div class="page reveal-scale">
+                <div class="binder-holes decorative">
+                    <div class="binder-hole"></div>
+                    <div class="binder-hole"></div>
+                    <div class="binder-hole"></div>
+                    <div class="binder-hole"></div>
+                </div>
+                <h1 class="reveal">Notebook Tabs</h1>
+                <p class="reveal">Editorial, organized, elegant. Paper cards with colorful section tabs, binder holes, and classic serif typography.</p>
+                <div class="tabs decorative">
+                    <div class="tab tab-1">Intro</div>
+                    <div class="tab tab-2">Core</div>
+                    <div class="tab tab-3">Details</div>
+                    <div class="tab tab-4">Data</div>
+                    <div class="tab tab-5">End</div>
+                </div>
+            </div>
+        </div>
+        <span class="style-number">05 / 12</span>
+        <span class="style-label">Notebook Tabs</span>
+    </section>
+
+    <!-- === 6. PASTEL GEOMETRY === -->
+    <section class="slide pastel-geometry">
+        <div class="slide-content">
+            <div class="geo-card reveal-scale">
+                <h1 class="reveal">Pastel Geometry</h1>
+                <p class="reveal">Friendly, organized, modern. White cards on pastel backgrounds with vertical pill indicators and rounded corners.</p>
+                <div class="pills decorative">
+                    <div class="pill pill-1"></div>
+                    <div class="pill pill-2"></div>
+                    <div class="pill pill-3"></div>
+                    <div class="pill pill-4"></div>
+                    <div class="pill pill-5"></div>
+                </div>
+            </div>
+        </div>
+        <span class="style-number">06 / 12</span>
+        <span class="style-label">Pastel Geometry</span>
+    </section>
+
+    <!-- === 7. SPLIT PASTEL === -->
+    <section class="slide split-pastel">
+        <div class="slide-content">
+            <div class="pastel-split">
+                <div class="peach-side">
+                    <h1 class="reveal">Split<br>Pastel</h1>
+                    <div class="reveal" style="margin-top: clamp(0.5rem, 1vw, 1rem);">
+                        <span class="badge badge-mint">Playful</span>
+                        <span class="badge badge-yellow">Modern</span>
+                        <span class="badge badge-pink">Creative</span>
+                    </div>
+                </div>
+                <div class="lavender-side">
+                    <div class="grid-overlay decorative"></div>
+                    <p class="reveal" style="position: relative; z-index: 1;">Two-color vertical splits with badge pills, grid overlays, and friendly rounded elements.</p>
+                </div>
+            </div>
+        </div>
+        <span class="style-number">07 / 12</span>
+        <span class="style-label">Split Pastel</span>
+    </section>
+
+    <!-- === 8. VINTAGE EDITORIAL === -->
+    <section class="slide vintage-editorial">
+        <div class="slide-content">
+            <h1 class="reveal">Vintage<br>Editorial</h1>
+            <p class="reveal">Witty, confident, personality-driven. Distinctive serif on cream with geometric accents and bold bordered CTAs.</p>
+        </div>
+        <div class="geo-accent decorative">
+            <div class="circle-outline"></div>
+            <div class="v-line"></div>
+            <div class="dot"></div>
+        </div>
+        <span class="style-number">08 / 12</span>
+        <span class="style-label">Vintage Editorial</span>
+    </section>
+
+    <!-- === 9. NEON CYBER === -->
+    <section class="slide neon-cyber">
+        <div class="slide-content">
+            <h1 class="reveal">Neon<br><span class="glow-text">Cyber</span></h1>
+            <p class="reveal" style="margin-top: clamp(0.8rem, 1.5vw, 1.5rem);">Futuristic, techy, confident. Deep navy with neon cyan glow, magenta accents, and perspective grid floors.</p>
+        </div>
+        <div class="grid-floor decorative"></div>
+        <div class="magenta-glow decorative"></div>
+        <span class="style-number">09 / 12</span>
+        <span class="style-label">Neon Cyber</span>
+    </section>
+
+    <!-- === 10. TERMINAL GREEN === -->
+    <section class="slide terminal-green">
+        <div class="slide-content">
+            <div class="prompt reveal">$ cat style_preview.md</div>
+            <h1 class="reveal"><span class="green">Terminal</span> Green<span class="cursor"></span></h1>
+            <p class="reveal" style="margin-top: clamp(0.8rem, 1.5vw, 1.5rem);">Developer-focused, hacker aesthetic. Monospace everything with scan lines, blinking cursors, and terminal green on dark.</p>
+        </div>
+        <div class="scanlines decorative"></div>
+        <span class="style-number">10 / 12</span>
+        <span class="style-label">Terminal Green</span>
+    </section>
+
+    <!-- === 11. SWISS MODERN === -->
+    <section class="slide swiss-modern">
+        <div class="slide-content" style="z-index: 2;">
+            <h1 class="reveal">Swiss<br><span class="red">Modern</span></h1>
+            <p class="reveal" style="margin-top: clamp(0.8rem, 1.5vw, 1.5rem);">Clean, precise, Bauhaus-inspired. Visible grid, asymmetric layouts, and bold geometric shapes in black, white, and red.</p>
+        </div>
+        <div class="swiss-grid decorative"></div>
+        <div class="red-circle decorative"></div>
+        <div class="geo-block block-1 decorative"></div>
+        <span class="style-number">11 / 12</span>
+        <span class="style-label">Swiss Modern</span>
+    </section>
+
+    <!-- === 12. PAPER & INK === -->
+    <section class="slide paper-ink">
+        <div class="slide-content">
+            <h1 class="reveal">Paper <span class="crimson">&</span> Ink</h1>
+            <hr class="reveal">
+            <p class="reveal"><span class="dropcap">E</span>ditorial, literary, thoughtful. Warm cream with charcoal text, crimson accents, drop caps, pull quotes, and elegant horizontal rules.</p>
+        </div>
+        <span class="style-number">12 / 12</span>
+        <span class="style-label">Paper & Ink</span>
+    </section>
+
+    <script>
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.isScrolling = false;
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+                this.setupProgressBar();
+                this.setupNavDots();
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            this.currentSlide = [...this.slides].indexOf(entry.target);
+                            this.updateProgressBar();
+                            this.updateNavDots();
+                        }
+                    });
+                }, { threshold: 0.5 });
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.code) || (e.code === 'Space' && !e.shiftKey)) {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide + 1);
+                    } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.code) || (e.code === 'Space' && e.shiftKey)) {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide - 1);
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startY = 0;
+                document.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+                document.addEventListener('touchend', e => {
+                    const diff = startY - e.changedTouches[0].clientY;
+                    if (Math.abs(diff) > 50) this.goToSlide(this.currentSlide + (diff > 0 ? 1 : -1));
+                });
+            }
+
+            setupWheelNav() {
+                document.addEventListener('wheel', (e) => {
+                    if (this.isScrolling) return;
+                    this.isScrolling = true;
+                    this.goToSlide(this.currentSlide + (e.deltaY > 0 ? 1 : -1));
+                    setTimeout(() => { this.isScrolling = false; }, 800);
+                }, { passive: true });
+            }
+
+            setupProgressBar() {
+                this.progressBar = document.querySelector('.progress-bar');
+                if (this.progressBar) this.updateProgressBar();
+            }
+
+            setupNavDots() {
+                this.navDots = document.querySelector('.nav-dots');
+                if (!this.navDots) return;
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.classList.add('nav-dot');
+                    dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+                    dot.addEventListener('click', () => this.goToSlide(i));
+                    this.navDots.appendChild(dot);
+                });
+                this.updateNavDots();
+            }
+
+            goToSlide(index) {
+                index = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+            }
+
+            updateProgressBar() {
+                if (!this.progressBar) return;
+                this.progressBar.style.width = ((this.currentSlide + 1) / this.slides.length) * 100 + '%';
+            }
+
+            updateNavDots() {
+                if (!this.navDots) return;
+                this.navDots.querySelectorAll('.nav-dot').forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new SlidePresentation());
+    </script>
+
+</body>
+</html>
